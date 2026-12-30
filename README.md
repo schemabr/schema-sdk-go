@@ -22,8 +22,7 @@ import (
 func main() {
 	ctx := context.Background()
 	schema := schemabr.New(schemabr.Options{
-		CNPJKey: os.Getenv("CNPJ_API_KEY"),
-		CEPKey:  os.Getenv("CEPS_API_KEY"),
+		Key: os.Getenv("SCHEMA_API_KEY"),
 	})
 
 	schemabr.IsValidCNPJ("12.ABC.345/01DE-35") // true: só os dígitos verificadores, sem rede

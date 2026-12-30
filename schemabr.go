@@ -1,7 +1,7 @@
 // Package schemabr is the official Go SDK of the Schema APIs (https://schema.com.br):
 // Brazilian companies (CNPJ) and addresses (CEP). Standard library only.
 //
-//	client := schemabr.New(schemabr.Options{CNPJKey: os.Getenv("CNPJ_API_KEY")})
+//	client := schemabr.New(schemabr.Options{Key: os.Getenv("SCHEMA_API_KEY")})
 //	empresa, err := client.CNPJ(ctx, "33.000.167/0001-01")
 //
 // The keys are secret: use this on a server.
@@ -34,10 +34,9 @@ type Error struct {
 
 func (e *Error) Error() string { return fmt.Sprintf("schemabr: %s (%d)", e.Message, e.Status) }
 
-// Options configures a Client. Only the keys of the APIs in use are needed.
+// Options configures a Client.
 type Options struct {
-	CNPJKey string // the CNPJ API's key (sk_cnpj_…)
-	CEPKey  string // the CEP API's key (sk_ceps_…)
+	Key string // your secret key (sk_…): the same one for every API
 
 	// HTTPClient makes the calls; by default, one that gives up after 15 seconds.
 	HTTPClient *http.Client
@@ -68,12 +67,12 @@ func New(opts Options) *Client {
 // CNPJ returns an establishment's record, or ErrNotFound when the CNPJ is not in the
 // Receita's data. The CNPJ may come with or without its punctuation.
 func (c *Client) CNPJ(ctx context.Context, cnpj string) (*CNPJ, error) {
-	return get[CNPJ](ctx, c, c.opts.CNPJURL, c.opts.CNPJKey, "CNPJKey", "/v1/cnpj/"+cnpjPath(cnpj))
+	return get[CNPJ](ctx, c, c.opts.CNPJURL, "/v1/cnpj/"+cnpjPath(cnpj))
 }
 
 // CNPJNome returns only the company's names: lighter, to check whose a CNPJ is.
 func (c *Client) CNPJNome(ctx context.Context, cnpj string) (*CompanyName, error) {
-	return get[CompanyName](ctx, c, c.opts.CNPJURL, c.opts.CNPJKey, "CNPJKey", "/v1/cnpj/"+cnpjPath(cnpj)+"/nome")
+	return get[CompanyName](ctx, c, c.opts.CNPJURL, "/v1/cnpj/"+cnpjPath(cnpj)+"/nome")
 }
 
 // CEP returns a CEP's address, with the town's IBGE code and a point, or ErrNotFound.
@@ -84,7 +83,7 @@ func (c *Client) CEP(ctx context.Context, cep string) (*CEP, error) {
 		}
 		return -1
 	}, cep)
-	return get[CEP](ctx, c, c.opts.CEPURL, c.opts.CEPKey, "CEPKey", "/v1/cep/"+digits)
+	return get[CEP](ctx, c, c.opts.CEPURL, "/v1/cep/"+digits)
 }
 
 func cnpjPath(cnpj string) string {
@@ -92,15 +91,15 @@ func cnpjPath(cnpj string) string {
 	return url.PathEscape(strings.ToUpper(bare))
 }
 
-func get[T any](ctx context.Context, c *Client, base, key, option, path string) (*T, error) {
-	if key == "" {
-		return nil, &Error{Status: http.StatusUnauthorized, Message: "set Options." + option}
+func get[T any](ctx context.Context, c *Client, base, path string) (*T, error) {
+	if c.opts.Key == "" {
+		return nil, &Error{Status: http.StatusUnauthorized, Message: "set Options.Key"}
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(base, "/")+path, nil)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Authorization", "Bearer "+key)
+	req.Header.Set("Authorization", "Bearer "+c.opts.Key)
 	req.Header.Set("Accept", "application/json")
 	res, err := c.opts.HTTPClient.Do(req)
 	if err != nil {

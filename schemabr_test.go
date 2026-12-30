@@ -45,7 +45,7 @@ func serve(t *testing.T, status int, body string) (*Client, *http.Request) {
 		_, _ = io.WriteString(w, body)
 	}))
 	t.Cleanup(s.Close)
-	return New(Options{CNPJKey: "sk_cnpj_x", CEPKey: "sk_ceps_x", CNPJURL: s.URL, CEPURL: s.URL}), seen
+	return New(Options{Key: "sk_x", CNPJURL: s.URL, CEPURL: s.URL}), seen
 }
 
 func TestCNPJ(t *testing.T) {
@@ -62,7 +62,7 @@ func TestCNPJ(t *testing.T) {
 	if got.Simples != nil || got.MEI == nil || *got.MEI {
 		t.Errorf("simples %v, mei %v", got.Simples, got.MEI)
 	}
-	if seen.URL.Path != "/v1/cnpj/33000167000101" || seen.Header.Get("Authorization") != "Bearer sk_cnpj_x" {
+	if seen.URL.Path != "/v1/cnpj/33000167000101" || seen.Header.Get("Authorization") != "Bearer sk_x" {
 		t.Errorf("asked %s with %q", seen.URL.Path, seen.Header.Get("Authorization"))
 	}
 }
@@ -83,7 +83,7 @@ func TestCEP(t *testing.T) {
 	if err != nil || got.Localizacao == nil || got.Localizacao.Latitude != -23.5 || *got.Enderecos != 3 {
 		t.Fatal(got, err)
 	}
-	if seen.URL.Path != "/v1/cep/01001000" || seen.Header.Get("Authorization") != "Bearer sk_ceps_x" {
+	if seen.URL.Path != "/v1/cep/01001000" || seen.Header.Get("Authorization") != "Bearer sk_x" {
 		t.Errorf("asked %s", seen.URL.Path)
 	}
 }
