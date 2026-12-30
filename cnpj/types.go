@@ -1,4 +1,4 @@
-package schemabr
+package cnpj
 
 // A text the API answers as null is an empty string here; where null means something else
 // than the zero value, the field is a pointer.
@@ -26,8 +26,8 @@ type Endereco struct {
 	UF          string    `json:"uf"`
 }
 
-// CNPJ is an establishment (head office or branch).
-type CNPJ struct {
+// Empresa is an establishment (head office or branch).
+type Empresa struct {
 	CNPJ         string `json:"cnpj"`
 	RazaoSocial  string `json:"razao_social"`
 	NomeFantasia string `json:"nome_fantasia"`
@@ -45,28 +45,9 @@ type CNPJ struct {
 	Email               string   `json:"email"`
 }
 
-// CompanyName holds only a company's names.
-type CompanyName struct {
+// Nome holds only a company's names.
+type Nome struct {
 	CNPJ         string `json:"cnpj"`
 	RazaoSocial  string `json:"razao_social"`
 	NomeFantasia string `json:"nome_fantasia"`
-}
-
-// Localizacao is a point.
-type Localizacao struct {
-	Latitude  float64 `json:"latitude"`
-	Longitude float64 `json:"longitude"`
-}
-
-// CEP is a postal code's address.
-type CEP struct {
-	CEP              string       `json:"cep"`
-	Logradouro       string       `json:"logradouro"`
-	Bairro           string       `json:"bairro"`
-	Municipio        Municipio    `json:"municipio"`
-	UF               string       `json:"uf"`
-	Localizacao      *Localizacao `json:"localizacao"` // nil when there is no point
-	Enderecos        *int         `json:"enderecos"`
-	Estabelecimentos *int         `json:"estabelecimentos"`
-	Fonte            string       `json:"fonte"` // cnefe, receita or cnefe+receita
 }

@@ -1,9 +1,9 @@
-package schemabr
+package cnpj
 
 import "strings"
 
-// CleanCNPJ upper-cases and keeps what a CNPJ may hold: A-Z only in the first 12 places.
-func CleanCNPJ(value string) string {
+// Clean upper-cases and keeps what a CNPJ may hold: A-Z only in the first 12 places.
+func Clean(value string) string {
 	out := make([]byte, 0, 14)
 	for _, r := range strings.ToUpper(value) {
 		if len(out) == 14 {
@@ -16,10 +16,10 @@ func CleanCNPJ(value string) string {
 	return string(out)
 }
 
-// MaskCNPJ formats as 00.000.000/0000-00, as far as the value goes.
-func MaskCNPJ(value string) string {
+// Mask formats as 00.000.000/0000-00, as far as the value goes.
+func Mask(value string) string {
 	var out strings.Builder
-	for i, r := range CleanCNPJ(value) {
+	for i, r := range Clean(value) {
 		switch i {
 		case 2, 5:
 			out.WriteByte('.')
@@ -33,10 +33,10 @@ func MaskCNPJ(value string) string {
 	return out.String()
 }
 
-// IsValidCNPJ tells whether the check digits are right, for the numeric CNPJ and the
+// IsValid tells whether the check digits are right, for the numeric CNPJ and the
 // alphanumeric one (since July 2026). It doesn't tell whether the company exists: ask the API.
-func IsValidCNPJ(value string) bool {
-	v := CleanCNPJ(value)
+func IsValid(value string) bool {
+	v := Clean(value)
 	if len(v) != 14 || v == strings.Repeat(v[:1], 14) {
 		return false
 	}

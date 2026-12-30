@@ -16,39 +16,41 @@ import (
 	"log"
 	"os"
 
-	schemabr "github.com/schemabr/schema-sdk-go"
+	"github.com/schemabr/schema-sdk-go/cep"
+	"github.com/schemabr/schema-sdk-go/cnpj"
 )
 
 func main() {
 	ctx := context.Background()
-	schema := schemabr.New(schemabr.Options{
-		Key: os.Getenv("SCHEMA_API_KEY"),
-	})
+	empresas := cnpj.Client{Key: os.Getenv("SCHEMA_API_KEY")}
+	enderecos := cep.Client{Key: os.Getenv("SCHEMA_API_KEY")}
 
-	schemabr.IsValidCNPJ("12.ABC.345/01DE-35") // true: só os dígitos verificadores, sem rede
-
-	empresa, err := schema.CNPJ(ctx, "33.000.167/0001-01")
-	if errors.Is(err, schemabr.ErrNotFound) {
+	empresa, err := empresas.Get(ctx, "33.000.167/0001-01")
+	if errors.Is(err, cnpj.ErrNotFound) {
 		log.Fatal("o CNPJ não existe")
 	} else if err != nil {
 		log.Fatal(err)
 	}
 	fmt.Println(empresa.RazaoSocial, empresa.Ativa)
 
-	cep, err := schema.CEP(ctx, "01001-000")
+	endereco, err := enderecos.Get(ctx, "01001-000")
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(cep.Municipio.CodigoIBGE, cep.Localizacao)
+	fmt.Println(endereco.Municipio.CodigoIBGE, endereco.Localizacao)
+
+	cnpj.IsValid("12.ABC.345/01DE-35") // true: só os dígitos verificadores, sem rede
 }
 ```
 
+Cada API é um pacote: importe só os que usar. A mesma chave pode valer para todas, ou cada uma ter a sua.
+
 As chaves são secretas: use o SDK no servidor. Crie as suas grátis em [schema.com.br/entrar](https://schema.com.br/entrar).
 
-- `CNPJ`, `CNPJNome`, `CEP`: o recurso, ou `ErrNotFound` quando não existe (404).
-- Outros erros (chave inválida, formato errado) são `*schemabr.Error`, com `Status`.
+- `cnpj.Client`: `Get` e `Nome`. `cep.Client`: `Get`. Devolvem o recurso, ou `ErrNotFound` quando não existe (404).
+- Outros erros (chave inválida ou sem acesso à API, créditos esgotados, formato errado) são `*cnpj.Error` ou `*cep.Error`, com `Status`.
 - Um texto que a API responde como `null` vem como `""`; `Simples`, `MEI`, `CNAE` e `Localizacao` são ponteiros, `nil` quando não há valor.
-- `IsValidCNPJ`, `CleanCNPJ`, `MaskCNPJ`: CNPJ numérico e alfanumérico, sem rede.
+- `cnpj.IsValid`, `cnpj.Clean`, `cnpj.Mask`: CNPJ numérico e alfanumérico, sem rede.
 
 Documentação: [schema.com.br/docs](https://schema.com.br/docs/inicio).
 
